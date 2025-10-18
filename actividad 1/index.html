@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora App - Oscar Pinzón</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e6f4e6;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .app-container {
+    background: #ffffff;
+    width: 360px;
+    border-radius: 30px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    padding: 20px;
+  }
+
+  /* Pantalla */
+  .display {
+    width: 100%;
+    height: 80px;
+    background: #2e7d32;
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+    text-align: right;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: inset 0 4px 6px rgba(0,0,0,0.2);
+    overflow-x: auto;
+  }
+
+  /* Botones */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    padding: 22px;
+    font-size: 22px;
+    font-weight: bold;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    transition: all 0.1s;
+  }
+
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .number {
+    background: #a5d6a7;
+    color: #1b5e20;
+  }
+
+  .number.zero {
+    grid-column: span 2;
+  }
+
+  .function {
+    background: #64b5f6;
+    color: white;
+  }
+
+  .function.clear {
+    background: #ef5350;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div id="display" class="display">0</div>
+  <div class="buttons">
+    <!-- Primera fila -->
+    <button class="btn number" data-number="1">1</button>
+    <button class="btn number" data-number="2">2</button>
+    <button class="btn number" data-number="3">3</button>
+    <button class="btn function" data-action="add">+</button>
+
+    <!-- Segunda fila -->
+    <button class="btn number" data-number="4">4</button>
+    <button class="btn number" data-number="5">5</button>
+    <button class="btn number" data-number="6">6</button>
+    <button class="btn function" data-action="subtract">−</button>
+
+    <!-- Tercera fila -->
+    <button class="btn number" data-number="7">7</button>
+    <button class="btn number" data-number="8">8</button>
+    <button class="btn number" data-number="9">9</button>
+    <button class="btn function" data-action="multiply">×</button>
+
+    <!-- Cuarta fila -->
+    <button class="btn number zero" data-number="0">0</button>
+    <button class="btn number" data-number=".">.</button>
+    <button class="btn function" data-action="divide">÷</button>
+    <button class="btn function" data-action="equals">=</button>
+
+    <!-- Botón limpiar -->
+    <button class="btn function clear" data-action="clear" style="grid-column: span 4;">C</button>
+  </div>
+</div>
+
+<script>
+const display = document.getElementById('display');
+let currentInput = '0';
+let previousInput = null;
+let operator = null;
+let resetDisplay = false;
+
+const buttons = document.querySelectorAll('.btn');
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const number = btn.dataset.number;
+    const action = btn.dataset.action;
+
+    if(number !== undefined){
+      inputNumber(number);
+    } else if(action){
+      handleAction(action);
+    }
+  });
+});
+
+function inputNumber(num){
+  // Validar solo números y punto
+  if(num !== '.' && !/^\d$/.test(num)) return;
+
+  if(resetDisplay){
+    currentInput = '0';
+    resetDisplay = false;
+  }
+  if(num === '.' && currentInput.includes('.')) return;
+  currentInput = currentInput === '0' ? num : currentInput + num;
+  updateDisplay();
+}
+
+function handleAction(action){
+  switch(action){
+    case 'clear':
+      currentInput = '0';
+      previousInput = null;
+      operator = null;
+      break;
+    case 'add':
+    case 'subtract':
+    case 'multiply':
+    case 'divide':
+      if(previousInput !== null && !resetDisplay){
+        calculate();
+      }
+      operator = action;
+      previousInput = currentInput;
+      resetDisplay = true;
+      break;
+    case 'equals':
+      calculate();
+      operator = null;
+      previousInput = null;
+      resetDisplay = true;
+      break;
+  }
+  updateDisplay();
+}
+
+function calculate(){
+  const prev = parseFloat(previousInput);
+  const curr = parseFloat(currentInput);
+  if(isNaN(prev) || isNaN(curr)) return;
+
+  let result = 0;
+  switch(operator){
+    case 'add': result = prev + curr; break;
+    case 'subtract': result = prev - curr; break;
+    case 'multiply': result = prev * curr; break;
+    case 'divide':
+      if(curr === 0){
+        alert("Error: No se puede dividir entre cero");
+        result = 0;
+      } else {
+        result = prev / curr;
+      }
+      break;
+  }
+  currentInput = result.toString();
+}
+
+function updateDisplay(){
+  display.textContent = currentInput;
+}
+</script>
+
+</body>
+</html>
